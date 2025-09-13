@@ -1,0 +1,26 @@
+import { TMDB_API_KEY } from '@env';
+
+export const TMDB_CONFIG = {
+    BASE_URL: 'https://api.themoviedb.org/3',
+    API_KEY: TMDB_API_KEY,
+    headers: {
+        accept: 'application/json',
+        Authorization: `Bearer ${TMDB_API_KEY}`
+    },
+    IMAGE_BASE_URL: 'https://image.tmdb.org/t/p/w500',
+}
+
+export const fetchMovies = async (query: string) => {
+    const endpoint = query?`${TMDB_CONFIG.BASE_URL}/search/movie?query=${encodeURIComponent(query)}`
+        :`${TMDB_CONFIG.BASE_URL}/discover/movie?sort_by=popularity.desc`;
+    const response = await fetch(endpoint, {
+        method: 'GET',
+        headers: TMDB_CONFIG.headers
+    });
+    if (!response.ok) {
+        throw new Error('Failed to fetch movies');
+    }
+    const data = await response.json();
+    
+    return data.results;
+}
